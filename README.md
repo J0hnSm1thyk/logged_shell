@@ -59,9 +59,3 @@ Windowsで実行したコマンドの情報を、`JSONL`（1行1JSON）で記録
 ```json
 {"startedAtUtc":"2026-05-14T06:20:00.0000000Z","endedAtUtc":"2026-05-14T06:20:00.1200000Z","durationMs":120,"shell":"powershell","command":"Get-Date","exitCode":0,"output":"Thursday, May 14, 2026 3:20:00 PM","host":"MY-PC","user":"john"}
 ```
-
-## 運用のヒント
-
-- 監査用途ならログを定期バックアップ
-- 同じ日の実行結果は同一ファイルに追記
-- 必要なら次段階で「署名付きログ」や「Windows Event Log連携」に拡張可能

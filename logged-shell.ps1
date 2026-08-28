@@ -25,10 +25,12 @@ function New-LogEntry {
         [string[]]$OutputLines
     )
 
+    $durationMs = [Math]::Round(($EndedAt - $StartedAt).TotalMilliseconds)
+
     [pscustomobject]@{
         startedAtUtc = $StartedAt.ToUniversalTime().ToString("o")
         endedAtUtc   = $EndedAt.ToUniversalTime().ToString("o")
-        durationMs   = [int](($EndedAt - $StartedAt).TotalMilliseconds)
+        durationMs   = $durationMs
         shell        = $ShellName
         command      = $CommandText
         exitCode     = $ExitCode
@@ -107,7 +109,12 @@ function Invoke-LoggedCommand {
         New-Item -ItemType Directory -Path $logDir -Force | Out-Null
     }
 
-    Add-Content -Path $actualLogPath -Value $entryJson -Encoding UTF8
+    if ($PSVersionTable.PSVersion.Major -ge 6) {
+        Add-Content -Path $actualLogPath -Value $entryJson -Encoding UTF8NoBOM
+    }
+    else {
+        Add-Content -Path $actualLogPath -Value $entryJson -Encoding UTF8
+    }
     return $exitCode
 }
 
@@ -130,8 +137,8 @@ if ($Interactive -or (-not $PSBoundParameters.ContainsKey("Shell") -and -not $PS
             continue
         }
 
-        $code = Invoke-LoggedCommand -ShellName $pickedShell -CommandText $cmdText
-        Write-Host ("[exitCode] " + $code)
+        $exitCode = Invoke-LoggedCommand -ShellName $pickedShell -CommandText $cmdText
+        Write-Host ("[exitCode] " + $exitCode)
     }
 
     exit 0
